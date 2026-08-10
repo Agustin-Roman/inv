@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es" data-bs-theme="dark">
+    <head>
+        <title>Inventori</title>
+        <!-- Required meta tags -->
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+        <!-- Bootstrap CSS v5.3.8 -->
+        <link rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+            crossorigin="anonymous"
+        />
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+            
+        
+        <main class="container py-4">
+
+            <h1 class="text-center mb-4">
+                Inventario
+            </h1>
+
+            <div class="d-flex gap-2 mb-4">
+                <!-- <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Nuevo elemento..."
+                > -->
+                <textarea
+                    class="form-control"
+                    placeholder="Nuevo elemento..."
+                    rows="1"
+                ></textarea>
+
+                <button class="btn btn-add">
+                    Agregar
+                </button>
+            </div>
+
+            <div class="list-group">
+            </div>
+
+        </main>
+        <!-- MODAL EDITAR -->
+        <div
+            class="modal fade"
+            id="editModal"
+            tabindex="-1"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content bg-dark text-light">
+
+                    <div class="modal-header border-secondary">
+
+                        <h5 class="modal-title">
+                            Editar elemento
+                        </h5>
+
+                        <button
+                            type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Cerrar"
+                        ></button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <label
+                            for="editItemInput"
+                            class="form-label"
+                        >
+                            Nombre
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="editItemInput"
+                        >
+
+                    </div>
+
+                    <div class="modal-footer border-secondary">
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-success"
+                            id="confirmEditButton"
+                        >
+                            Guardar
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+        <!-- MODAL ELIMINAR -->
+        <div
+            class="modal fade"
+            id="deleteModal"
+            tabindex="-1"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content bg-dark text-light">
+
+                    <div class="modal-header border-secondary">
+
+                        <h5 class="modal-title">
+                            Eliminar elemento
+                        </h5>
+
+                        <button
+                            type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Cerrar"
+                        ></button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <p class="mb-0">
+                            ¿Seguro que querés eliminar
+                            <strong id="deleteItemName"></strong>?
+                        </p>
+
+                    </div>
+
+                    <div class="modal-footer border-secondary">
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-danger"
+                            id="confirmDeleteButton"
+                        >
+                            Eliminar
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+
+
+
+
+
+
+        <!-- Bootstrap JavaScript Bundle (includes Popper) -->
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+            crossorigin="anonymous"
+        ></script>
+        <script src="script.js"></script>
+    </body>
+</html>

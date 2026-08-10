@@ -1,0 +1,39 @@
+.form-check-input:checked{
+    background-color:#1aa179;
+    border-color: white;
+}
+.btn-add {
+    background-color: #1aa179; 
+    border-color: #168a68;
+ 
+}
+
+.btn-add:hover {
+    background-color: #168a68;
+    border-color: #168a68;
+}
+
+/* .inventory-item {
+    border-bottom: 1px dotted white !important;
+} */
+.inventory-item {
+    border: 0 !important;
+}
+.inventory-item:not(:last-child) {
+    border-bottom: 1px solid white !important;
+} 
+/*	solid dashed dotted	*/
+
+.inventory-item .btn i {
+    font-size: 0.75rem;
+}
+
+
+/* 
+198754
+146c43
+20c997
+22c55e
+00B050
+
+*/

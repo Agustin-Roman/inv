@@ -1,0 +1,39 @@
+﻿# Entornos virtuales
+venv/
+.venv/
+env/
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+# Archivos compilados de Python esta compilación se hace especializada para la PC en la que se creó 
+# el archivo cache y por eso no tiene sentido subirla al repositorio porque no servirá para nada pC 
+# de alguien más y podría causar algún problema
+*.pyc
+
+# Archivos temporales
+*.bak
+*.tmp
+*.log
+# Archivos temporales de Office
+~$*
+# Caché de Windows
+Thumbs.db
+Desktop.ini
+
+# Configuración de VS Code (opcional)
+# Descomentá si no querés subir tu configuración personal.
+#.vscode/
+
+# Archivos generados por Qt
+*.qmlc
+*.jsc
+*.rcc
+# Builds de PyInstaller
+build/
+dist/
+*.spec
+
+# Carpeta personal
+Otros/
