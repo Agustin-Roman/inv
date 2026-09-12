@@ -1,16 +1,18 @@
 // INVENTARIO
 
+// --- ESTADO ---
 
-// Array principal de elementos
 let items = [];
+let current_sort = "created";   
+let current_direction = "asc";
 
-// ELEMENTOS DEL HTML
+
+// ELEMENTOS DEL DOM 
 
 /* input una linea text area + d 1  */
 const input_new_item = document.querySelector(
     'textarea[placeholder="Nuevo elemento..."]'
 );
-
 
 const button_add = document.querySelector(
     'button.btn-add'
@@ -20,43 +22,21 @@ const item_list = document.querySelector(
     '.list-group'
 );
 
+const sort_button_text = document.querySelector(
+    "#sortButtonText"
+);
+
+const sort_menu = document.querySelector(
+    "#sortMenu"
+);
+
+const sort_options = sort_menu.querySelectorAll(
+    "[data-sort]"
+);
 
 
-load_items();
 
-
-/* function add_new_item() {
-
-    // Obtener texto del input
-    const name = input_new_item.value.trim();
-
-    // No permitir elementos vacíos
-    if (name === "") {
-        return;
-    }
-
-    // Crear nuevo objeto
-    const new_item = {
-        id: Date.now(),
-        name: name,
-        buy: false
-    };
-
-    // Agregar al array
-    items.push(new_item);
-
-    // Guardar
-    save_items();
-
-    // Mostrar nuevamente la lista
-    render_items();
-
-    // Limpiar input
-    input_new_item.value = "";
-
-    // Volver a seleccionar el input
-    input_new_item.focus();
-} */
+// FUNCIONES
 
 function add_new_item() {
 
@@ -85,7 +65,12 @@ function add_new_item() {
         const new_item = {
             id: Date.now() + Math.random(),
             name: clean_name,
-            buy: false
+            buy: false,
+
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+
+            custom_order: items.length
         };
 
         items.push(new_item);
@@ -103,6 +88,81 @@ function add_new_item() {
 
     // Volver al input
     input_new_item.focus();
+}
+
+function sort_items(items) {
+
+    const sorted_items = [...items];
+
+    switch (current_sort) {
+
+        case "alphabetical":
+
+            sorted_items.sort(function (a, b) {
+
+                return a.name.localeCompare(
+                    b.name,
+                    "es",
+                    {
+                        sensitivity: "base"
+                    }
+                );
+
+            });
+
+            break;
+
+
+        case "created":
+
+            sorted_items.sort(function (a, b) {
+
+                return new Date(a.created_at) -
+                       new Date(b.created_at);
+
+            });
+
+            break;
+
+
+        case "modified":
+
+            sorted_items.sort(function (a, b) {
+
+                return new Date(a.updated_at) -
+                       new Date(b.updated_at);
+
+            });
+
+            break;
+
+
+        case "custom":
+
+            sorted_items.sort(function (a, b) {
+
+                return a.custom_order -
+                       b.custom_order;
+
+            });
+
+            break;
+
+    }
+
+
+    // Invertir solamente los ordenamientos que tienen dirección
+    if (
+        current_sort !== "custom" &&
+        current_direction === "desc"
+    ) {
+
+        sorted_items.reverse();
+
+    }
+
+
+    return sorted_items;
 }
 
 function delete_item(id) {
@@ -192,6 +252,7 @@ function edit_item(id) {
 
         // Cambiar nombre
         item.name = new_name;
+        item.updated_at = new Date().toISOString(); 
 
         // Guardar
         save_items();
@@ -242,9 +303,6 @@ function toggle_item(id) {
     // Guardar
     save_items();
 }
-
-
-// CREAR FILA DE ELEMENTO
 
 function create_item_row(item) {
 
@@ -371,25 +429,13 @@ function create_item_row(item) {
     return row;
 }
 
-
-// RENDERIZAR ELEMENTOS
 function render_items() {
 
     // Vaciar lista actual
     item_list.innerHTML = "";
 
-    // Crear una copia y ordenar alfabéticamente
-    const sorted_items = [...items].sort(function (a, b) {
-
-        return a.name.localeCompare(
-            b.name,
-            "es",
-            {
-                sensitivity: "base"
-            }
-        );
-
-    });
+    // Ordenar según el criterio seleccionado
+    const sorted_items = sort_items(items);
 
     // Crear una fila por cada elemento
     sorted_items.forEach(function (item) {
@@ -400,7 +446,6 @@ function render_items() {
 
     });
 }
-
 
 // GUARDAR EN LOCALSTORAGE
 function save_items() {
@@ -427,13 +472,130 @@ function load_items() {
     render_items();
 }
 
+/* 
+function update_sort_button() {
 
-// EVENTO DEL BOTÓN AGREGAR
+    sort_options.forEach(function (option) {
+
+        const is_selected =
+            option.dataset.sort === current_sort;
+
+
+        // Marcar opción seleccionada
+        option.classList.toggle(
+            "active",
+            is_selected
+        );
+
+
+        // Si es la opción seleccionada
+        if (is_selected) {
+
+            const text = option.textContent
+                .replace(/ ↑| ↓/g, "")
+                .trim();
+
+
+            // Personalizado no muestra dirección
+            if (current_sort === "custom") {
+
+                option.textContent = text;
+
+                sort_button_text.textContent = text;
+
+            }
+
+
+            // Las demás opciones muestran dirección
+            else {
+
+                const arrow =
+                    current_direction === "asc"
+                        ? " ↑"
+                        : " ↓";
+
+
+                option.textContent =
+                    text + arrow;
+
+
+                sort_button_text.textContent =
+                    text + arrow;
+
+            }
+
+        }
+
+    });
+} */
+
+function update_sort_button() {
+
+    sort_options.forEach(function (option) {
+
+        const is_selected =
+            option.dataset.sort === current_sort;
+
+
+        // Quitar flechas anteriores
+        const text = option.textContent
+            .replace(/ ↑| ↓/g, "")
+            .trim();
+
+
+        // Actualizar estado visual
+        option.classList.toggle(
+            "active",
+            is_selected
+        );
+
+
+        // Si es la opción seleccionada
+        if (is_selected) {
+
+            // Personalizado no tiene dirección
+            if (current_sort === "custom") {
+
+                option.textContent = text;
+
+                sort_button_text.textContent = text;
+
+            }
+
+            // Las demás opciones sí tienen dirección
+            else {
+
+                const arrow =
+                    current_direction === "asc"
+                        ? " ↑"
+                        : " ↓";
+
+                option.textContent =
+                    text + arrow;
+
+                sort_button_text.textContent =
+                    text + arrow;
+            }
+
+        }
+
+        // Si NO es la opción seleccionada,
+        // dejarla sin flecha
+        else {
+
+            option.textContent = text;
+
+        }
+
+    });
+}
+
+// EVENT LISTENERS
+
 button_add.addEventListener(
     "click",
     add_new_item
 );
-
 // PERMITIR ENTER PARA AGREGAR
 input_new_item.addEventListener(
     "keydown",
@@ -445,3 +607,95 @@ input_new_item.addEventListener(
 
     }
 );
+sort_options.forEach(function (option) {
+
+    option.addEventListener("click", function () {
+
+        const selected_sort = option.dataset.sort;
+
+
+        // Si se selecciona Personalizado,
+        // no tiene dirección ascendente/descendente
+        if (selected_sort === "custom") {
+
+            current_sort = "custom";
+
+        }
+
+
+        // Si se vuelve a tocar la opción que ya está seleccionada,
+        // invertir el orden
+        else if (selected_sort === current_sort) {
+
+            if (current_direction === "asc") {
+
+                current_direction = "desc";
+
+            } else {
+
+                current_direction = "asc";
+
+            }
+
+        }
+
+
+        // Si se selecciona una opción diferente,
+        // comenzar siempre desde el orden original
+        else {
+
+            current_sort = selected_sort;
+            current_direction = "asc";
+
+        }
+
+
+        // Guardar configuración
+        localStorage.setItem(
+            "inventario_sort",
+            current_sort
+        );
+
+        localStorage.setItem(
+            "inventario_sort_direction",
+            current_direction
+        );
+
+
+        // Actualizar botón y menú
+        update_sort_button();
+
+
+        // Actualizar lista
+        render_items();
+
+    });
+
+});
+
+
+
+// INICIALIZACIÓN
+
+const saved_sort = localStorage.getItem(
+    "inventario_sort"
+);
+const saved_direction = localStorage.getItem(
+    "inventario_sort_direction"
+);
+
+if (saved_sort) {
+    current_sort = saved_sort;
+}
+if (saved_direction) {
+    current_direction = saved_direction;
+
+}
+
+
+
+update_sort_button();
+
+load_items();
+
+

@@ -44,6 +44,69 @@
                 </button>
             </div>
 
+            <!-- ORDENAR -->
+            <div class="dropdown mb-4">
+
+                <button
+                    class="btn btn-outline-secondary dropdown-toggle"
+                    type="button"
+                    id="sortButton"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                >
+                    <i class="bi bi-sort-down"></i>
+                    <span id="sortButtonText">Fecha de creación ↑</span>
+                </button>
+
+                <ul
+                    class="dropdown-menu"
+                    id="sortMenu"
+                >
+
+                    <li>
+                        <button
+                            class="dropdown-item"
+                            type="button"
+                            data-sort="alphabetical"
+                        >
+                            Alfabético
+                        </button>
+                    </li>
+
+                    <li>
+                        <button
+                            class="dropdown-item active"
+                            type="button"
+                            data-sort="created"
+                        >
+                            Fecha de creación ↑
+                        </button>
+                    </li>
+
+                    <li>
+                        <button
+                            class="dropdown-item"
+                            type="button"
+                            data-sort="modified"
+                        >
+                            Fecha de modificación
+                        </button>
+                    </li>
+
+                    <li>
+                        <button
+                            class="dropdown-item"
+                            type="button"
+                            data-sort="custom"
+                        >
+                            Personalizado
+                        </button>
+                    </li>
+
+                </ul>
+
+            </div>
+
             <div class="list-group">
             </div>
 
