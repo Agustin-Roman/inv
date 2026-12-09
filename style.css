@@ -1,33 +1,80 @@
+/* Checkbox seleccionado */
 .form-check-input:checked{
     background-color:#1aa179;
     border-color: white;
 }
+
+/* Botón agregar */
 .btn-add {
     background-color: #1aa179; 
     border-color: #168a68;
- 
 }
 
+/* Hover del botón agregar */
 .btn-add:hover {
     background-color: #168a68;
     border-color: #168a68;
 }
 
+/* Borde de los elementos del inventario */
 /* .inventory-item {
     border-bottom: 1px dotted white !important;
 } */
 .inventory-item {
     border: 0 !important;
 }
+
 .inventory-item:not(:last-child) {
     border-bottom: 1px solid white !important;
 } 
 /*	solid dashed dotted	*/
 
+/* Iconos de los botones del inventario */
 .inventory-item .btn i {
     font-size: 0.75rem;
 }
 
+/* Control de arrastre */
+.drag-handle {
+    border: none;
+    background: transparent;
+    padding: 0.25rem 0.5rem;
+    cursor: grab;
+    font-size: 1.2rem;
+    line-height: 1;
+    color: #aaa;
+    touch-action: none;          /* importante en móviles */
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.drag-handle:active {
+    cursor: grabbing;
+}
+
+/* Estilo mientras se arrastra */
+/* .inventory-item.dragging {
+    opacity: 0.5;
+    background-color: #333 !important;
+ } 
+*/
+
+/* Estados visuales gestionados por SortableJS */
+.inventory-item.sortable-ghost {
+    opacity: 0.3;
+}
+
+.inventory-item.sortable-chosen {
+    background-color: #333 !important;
+}
+
+.inventory-item.sortable-drag {
+    opacity: 0.95;
+    background-color: #333 !important;
+}
+
+
+/* Colores alternativos */
 
 /* 
 198754

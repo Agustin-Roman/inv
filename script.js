@@ -304,11 +304,29 @@ function toggle_item(id) {
     save_items();
 }
 
+function save_custom_order() {
+    const rows = item_list.querySelectorAll(".inventory-item");
+
+    rows.forEach(function (row, index) {
+        const id = row.dataset.id;          // string
+
+        const item = items.find(function (item) {
+            return String(item.id) === id;  // ← comparación correcta
+        });
+
+        if (item) {
+            item.custom_order = index;
+        }
+    });
+
+    localStorage.setItem("inventario_items", JSON.stringify(items));
+}
+
 function create_item_row(item) {
 
     // Contenedor de la fila
     const row = document.createElement("div");
-
+    
     row.classList.add(
         "list-group-item",
         "bg-dark",
@@ -328,7 +346,13 @@ function create_item_row(item) {
         "justify-content-between",
         "align-items-center"
     );
+    // CONTENEDOR DEL ASA Y NOMBRE
+    const info = document.createElement("div");
 
+    info.classList.add(
+        "d-flex",
+        "align-items-center"
+    );
 
     // NOMBRE
 
@@ -336,6 +360,19 @@ function create_item_row(item) {
 
     name.textContent = item.name;
 
+    // ASA DE ARRASTRE
+    const drag_handle = document.createElement("button");
+
+    drag_handle.classList.add("drag-handle");
+
+    drag_handle.type = "button";
+    drag_handle.title = "Arrastrar";
+    drag_handle.setAttribute("aria-label", "Arrastrar elemento");
+    drag_handle.textContent = "⠿";
+
+    if (current_sort !== "custom") {
+    drag_handle.style.display = "none";
+    }
 
     // CONTENEDOR DE BOTONES
 
@@ -420,8 +457,11 @@ function create_item_row(item) {
     buttons.appendChild(edit_button);
     buttons.appendChild(delete_button);
     buttons.appendChild(switch_container);
+    
+    info.appendChild(drag_handle);
+    info.appendChild(name);
 
-    container.appendChild(name);
+    container.appendChild(info);
     container.appendChild(buttons);
 
     row.appendChild(container);
@@ -472,8 +512,7 @@ function load_items() {
     render_items();
 }
 
-/* 
-function update_sort_button() {
+/* function update_sort_button() {
 
     sort_options.forEach(function (option) {
 
@@ -596,6 +635,7 @@ button_add.addEventListener(
     "click",
     add_new_item
 );
+
 // PERMITIR ENTER PARA AGREGAR
 input_new_item.addEventListener(
     "keydown",
@@ -607,6 +647,7 @@ input_new_item.addEventListener(
 
     }
 );
+
 sort_options.forEach(function (option) {
 
     option.addEventListener("click", function () {
@@ -665,6 +706,9 @@ sort_options.forEach(function (option) {
         // Actualizar botón y menú
         update_sort_button();
 
+        
+        // Activar el arrastre únicamente en modo Personalizado
+        sortable_instance.option("disabled", current_sort !== "custom");
 
         // Actualizar lista
         render_items();
@@ -692,6 +736,31 @@ if (saved_direction) {
 
 }
 
+// CONFIGURAR ARRASTRE PERSONALIZADO CON SORTABLEJS
+const sortable_instance = Sortable.create(item_list, {
+    animation: 150,
+    handle: ".drag-handle",
+    draggable: ".inventory-item",
+    disabled: current_sort !== "custom",
+
+    // Mantener presionado antes de iniciar el arrastre
+    delay: 300,
+    delayOnTouchOnly: false,
+    touchStartThreshold: 5,
+
+    // Mismo mecanismo de arrastre en mouse y pantallas táctiles
+    forceFallback: true,
+    fallbackTolerance: 4,
+    fallbackOnBody: true,
+
+    ghostClass: "sortable-ghost",
+    chosenClass: "sortable-chosen",
+    dragClass: "sortable-drag",
+
+    onEnd: function () {
+        save_custom_order();
+    }
+});
 
 
 update_sort_button();
