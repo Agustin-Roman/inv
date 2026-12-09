@@ -37,3 +37,5 @@ dist/
 
 # Carpeta personal
 Otros/
+# Dependencias de Node.js
+node_modules/
