@@ -6,6 +6,14 @@ let items = [];
 let current_sort = "created";   
 let current_direction = "asc";
 
+// CONFIGURACIÓN DE ALMACENAMIENTO
+
+const DATA_STORAGE_KEY = "inventori_data";
+const LEGACY_STORAGE_KEY = "inventario_items";
+
+const DATA_FORMAT = "inventori";
+const DATA_VERSION = 1;
+
 
 // ELEMENTOS DEL DOM 
 
@@ -319,7 +327,7 @@ function save_custom_order() {
         }
     });
 
-    localStorage.setItem("inventario_items", JSON.stringify(items));
+    save_items();
 }
 
 function create_item_row(item) {
@@ -487,86 +495,231 @@ function render_items() {
     });
 }
 
-// GUARDAR EN LOCALSTORAGE
+
+// GUARDAR INVENTARIO - Ahora guarda un objeto que contiene información sobre el formato y su versión, además de los elementos.
+
 function save_items() {
 
-    localStorage.setItem(
-        "inventario_items",
-        JSON.stringify(items)
-    );
-}
+    const data = {
+        format: DATA_FORMAT,
+        version: DATA_VERSION,
+        items: items
+    };
 
-// CARGAR DESDE LOCALSTORAGE
-function load_items() {
+    try {
 
-    const saved_items = localStorage.getItem(
-        "inventario_items"
-    );
+        localStorage.setItem(
+            DATA_STORAGE_KEY,
+            JSON.stringify(data)
+        );
+        
+        return true;
 
-    // Si existen datos guardados
-    if (saved_items) {
-        items = JSON.parse(saved_items);
+    } catch (error) {
+
+        console.error("Error al guardar inventario:", error);
+
+        alert("No se pudo guardar el inventario.");
+        return false;
+
     }
 
-    // Mostrar la lista (vacía o con lo que haya en localStorage)
-    render_items();
 }
 
-/* function update_sort_button() {
+// CARGAR INVENTARIO
 
-    sort_options.forEach(function (option) {
+function load_items() {
 
-        const is_selected =
-            option.dataset.sort === current_sort;
+    const saved_data = localStorage.getItem(
+        DATA_STORAGE_KEY
+    );
 
+    // CARGAR FORMATO NUEVO
 
-        // Marcar opción seleccionada
-        option.classList.toggle(
-            "active",
-            is_selected
-        );
+    if (saved_data !== null) {
 
+        try {
 
-        // Si es la opción seleccionada
-        if (is_selected) {
+            const data = JSON.parse(saved_data);
 
-            const text = option.textContent
-                .replace(/ ↑| ↓/g, "")
-                .trim();
-
-
-            // Personalizado no muestra dirección
-            if (current_sort === "custom") {
-
-                option.textContent = text;
-
-                sort_button_text.textContent = text;
-
+            if (
+                data.format !== DATA_FORMAT ||
+                data.version !== DATA_VERSION ||
+                !Array.isArray(data.items)
+            ) {
+                throw new Error("Formato de inventario incompatible.");
             }
 
+            items = data.items;
 
-            // Las demás opciones muestran dirección
-            else {
+        } catch (error) {
 
-                const arrow =
-                    current_direction === "asc"
-                        ? " ↑"
-                        : " ↓";
+            console.error("Error al cargar inventario:", error);
 
+            alert(
+                "No se pudo leer el inventario. " +
+                "Los datos almacenados no se modificarán."
+            );
 
-                option.textContent =
-                    text + arrow;
+            return;
+        }
 
+    }
 
-                sort_button_text.textContent =
-                    text + arrow;
+    // MIGRAR FORMATO ANTERIOR
 
+    else {
+
+        const legacy_data = localStorage.getItem(
+            LEGACY_STORAGE_KEY
+        );
+
+        if (legacy_data !== null) {
+
+            try {
+
+                const old_items = JSON.parse(legacy_data);
+
+                if (!Array.isArray(old_items)) {
+                    throw new Error("Datos anteriores inválidos.");
+                }
+
+                items = old_items;
+
+                // Guardar en el formato nuevo
+                save_items();
+
+            } catch (error) {
+
+                console.error("Error al migrar inventario:", error);
+
+                alert("No se pudieron migrar los datos anteriores.");
+
+                return;
             }
 
         }
 
-    });
-} */
+    }
+
+    // ACTUALIZAR PANTALLA
+
+    render_items();
+
+}
+
+// EXPORTAR INVENTARIO A UN ARCHIVO JSON
+function export_items() {
+
+    const data = {
+        format: DATA_FORMAT,
+        version: DATA_VERSION,
+        items: items
+    };
+
+    const json = JSON.stringify(data, null, 4);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "inventori_backup.json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+// VALIDAR EL FORMATO Y LOS CAMPOS DEL INVENTARIO IMPORTADO
+function validate_import_data(data) {
+
+    if (
+        data === null ||
+        typeof data !== "object" ||
+        data.format !== DATA_FORMAT ||
+        data.version !== DATA_VERSION ||
+        !Array.isArray(data.items)
+    ) {
+        throw new Error("El archivo no tiene un formato Inventori compatible.");
+    }
+
+    const ids = new Set();
+
+    for (const item of data.items) {
+
+        if (
+            item === null ||
+            typeof item !== "object" ||
+            !Number.isFinite(item.id) ||
+            typeof item.name !== "string" ||
+            item.name.trim() === "" ||
+            typeof item.buy !== "boolean" ||
+            typeof item.created_at !== "string" ||
+            Number.isNaN(Date.parse(item.created_at)) ||
+            typeof item.updated_at !== "string" ||
+            Number.isNaN(Date.parse(item.updated_at)) ||
+            !Number.isFinite(item.custom_order)
+        ) {
+            throw new Error("El archivo contiene uno o más elementos inválidos.");
+        }
+
+        if (ids.has(item.id)) {
+            throw new Error("El archivo contiene identificadores duplicados.");
+        }
+
+        ids.add(item.id);
+    }
+
+    return true;
+}
+
+// IMPORTAR INVENTARIO DESDE UN ARCHIVO JSON
+async function import_items(file) {
+
+    if (!file) {
+        return;
+    }
+
+    try {
+
+        const file_text = await file.text();
+        const data = JSON.parse(file_text);
+
+        validate_import_data(data);
+
+        const confirmed = confirm(
+            "Esto reemplazará el inventario actual por el contenido del archivo. ¿Querés continuar?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        const previous_items = items;
+        items = data.items;
+
+        if (!save_items()) {
+            items = previous_items;
+            return;
+        }
+
+        render_items();
+        alert("Inventario importado correctamente.");
+
+    } catch (error) {
+
+        console.error("Error al importar inventario:", error);
+        alert("No se pudo importar el archivo: " + error.message);
+
+    } finally {
+
+        // Permitir volver a seleccionar el mismo archivo
+        import_json_input.value = "";
+    }
+}
+
 
 function update_sort_button() {
 

@@ -23,10 +23,49 @@
         
         <main class="container py-4">
 
-            <h1 class="text-center mb-4">
-                Inventario
-            </h1>
+            <header class="inventory-header position-relative d-flex align-items-center justify-content-center mb-4">
+                <h1 class="text-center mb-0">
+                    Inventario
+                </h1>
 
+                <!-- MENÚ DE COPIAS DE SEGURIDAD -->
+                <div class="dropdown inventory-menu">
+                    <button
+                        class="btn btn-menu"
+                        type="button"
+                        id="inventoryMenuButton"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        aria-label="Abrir menú"
+                        title="Menú"
+                    >
+                        <i class="bi bi-list"></i>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="inventoryMenuButton">
+                        <li>
+                            <button class="dropdown-item" type="button" id="exportJsonButton">
+                                <i class="bi bi-download me-2"></i>
+                                Exportar copia JSON
+                            </button>
+                        </li>
+                        <li>
+                            <button class="dropdown-item" type="button" id="importJsonButton">
+                                <i class="bi bi-upload me-2"></i>
+                                Importar copia JSON
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <input
+                    type="file"
+                    id="importJsonInput"
+                    accept=".json,application/json"
+                    hidden
+                >
+            </header>
+            
             <div class="d-flex gap-2 mb-4">
                 <!-- <input
                     type="text"

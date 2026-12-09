@@ -52,13 +52,6 @@
     cursor: grabbing;
 }
 
-/* Estilo mientras se arrastra */
-/* .inventory-item.dragging {
-    opacity: 0.5;
-    background-color: #333 !important;
- } 
-*/
-
 /* Estados visuales gestionados por SortableJS */
 .inventory-item.sortable-ghost {
     opacity: 0.3;
@@ -84,3 +77,30 @@
 00B050
 
 */
+
+
+/* Encabezado y menú de copias de seguridad */
+.inventory-header {
+    min-height: 2.5rem;
+}
+
+.inventory-menu {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.btn-menu {
+    border: 0;
+    color: var(--bs-body-color);
+    padding: 0.15rem 0.35rem;
+    font-size: 1.8rem;
+    line-height: 1;
+}
+
+.btn-menu:hover,
+.btn-menu:focus {
+    color: var(--bs-body-color);
+    background-color: var(--bs-secondary-bg);
+}
