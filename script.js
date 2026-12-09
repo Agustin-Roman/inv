@@ -42,6 +42,19 @@ const sort_options = sort_menu.querySelectorAll(
     "[data-sort]"
 );
 
+// ELEMENTOS DEL MENÚ DE COPIAS DE SEGURIDAD
+
+const export_json_button = document.querySelector(
+    "#exportJsonButton"
+);
+
+const import_json_button = document.querySelector(
+    "#importJsonButton"
+);
+
+const import_json_input = document.querySelector(
+    "#importJsonInput"
+);
 
 
 // FUNCIONES
@@ -787,6 +800,39 @@ function update_sort_button() {
 button_add.addEventListener(
     "click",
     add_new_item
+);
+
+// EXPORTAR INVENTARIO
+
+export_json_button.addEventListener(
+    "click",
+    export_items
+);
+
+
+// ABRIR SELECTOR DE ARCHIVOS
+
+import_json_button.addEventListener(
+    "click",
+    function () {
+        import_json_input.click();
+    }
+);
+
+
+// IMPORTAR INVENTARIO
+
+import_json_input.addEventListener(
+    "change",
+    function () {
+
+        const file = import_json_input.files[0];
+
+        if (file) {
+            import_items(file);
+        }
+
+    }
 );
 
 // PERMITIR ENTER PARA AGREGAR
