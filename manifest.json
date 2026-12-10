@@ -1,7 +1,7 @@
 {
     "id": "./",
-    "name": "Inventori",
-    "short_name": "Inventori",
+    "name": "Inventory",
+    "short_name": "Inventory",
     "description": "Aplicación personal para gestionar tu inventario.",
     "lang": "es-AR",
     "start_url": "./",

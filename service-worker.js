@@ -1,7 +1,7 @@
-// SERVICE WORKER - INVENTORI
+// SERVICE WORKER - INVENTORY
 
 // Identificador de la caché
-const CACHE_NAME = "inventori-cache-v1";
+const CACHE_NAME = "inventory-cache-v1";
 
 // Recursos necesarios para iniciar la aplicación
 /* Define qué archivos se guardan. */

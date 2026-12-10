@@ -8,10 +8,10 @@ let current_direction = "asc";
 
 // CONFIGURACIÓN DE ALMACENAMIENTO
 
-const DATA_STORAGE_KEY = "inventori_data";
-const LEGACY_STORAGE_KEY = "inventario_items";
+const DATA_STORAGE_KEY = "inventory_data";
+const LEGACY_STORAGE_KEY = "inventory_items";
 
-const DATA_FORMAT = "inventori";
+const DATA_FORMAT = "inventory";  // Identificador del formato de datos
 const DATA_VERSION = 1;
 
 
@@ -636,7 +636,7 @@ function export_items() {
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = "inventori_backup.json";
+    link.download = "inventory_backup.json";
 
     document.body.appendChild(link);
     link.click();
@@ -655,7 +655,7 @@ function validate_import_data(data) {
         data.version !== DATA_VERSION ||
         !Array.isArray(data.items)
     ) {
-        throw new Error("El archivo no tiene un formato Inventori compatible.");
+        throw new Error("El archivo no tiene un formato Inventory compatible.");
     }
 
     const ids = new Set();
