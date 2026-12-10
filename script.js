@@ -943,7 +943,7 @@ const sortable_instance = Sortable.create(item_list, {
     disabled: current_sort !== "custom",
 
     // Mantener presionado antes de iniciar el arrastre
-    delay: 300,
+    delay: 90,
     delayOnTouchOnly: false,
     touchStartThreshold: 5,
 
